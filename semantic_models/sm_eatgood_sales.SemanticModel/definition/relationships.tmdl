@@ -1,0 +1,16 @@
+relationship 'fact_sales to dim_date'
+	fromColumn: fact_sales.business_date
+	toColumn: dim_date.date
+
+relationship 'fact_sales to dim_kitchen'
+	fromColumn: fact_sales.kitchen_id
+	toColumn: dim_kitchen.kitchen_id
+
+relationship 'fact_sales to dim_channel'
+	fromColumn: fact_sales.channel_id
+	toColumn: dim_channel.channel_id
+
+relationship 'fact_sales to dim_menu_item'
+	fromColumn: fact_sales.item_id
+	toColumn: dim_menu_item.item_id
+

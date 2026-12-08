@@ -1,0 +1,51 @@
+/// One row per kitchen, with its city (one of the four).
+table dim_kitchen
+
+	column kitchen_id
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: kitchen_id
+
+	column city
+		dataType: string
+		summarizeBy: none
+		sourceColumn: city
+
+	column city_id
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: city_id
+
+	column region
+		dataType: string
+		summarizeBy: none
+		sourceColumn: region
+
+	column location_type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: location_type
+
+	column capacity_tier
+		dataType: string
+		summarizeBy: none
+		sourceColumn: capacity_tier
+
+	column opened_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: opened_date
+
+	column serves_fresh
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: serves_fresh
+
+	partition dim_kitchen = entity
+		mode: directLake
+		source
+			entityName: dim_kitchen
+			expressionSource: 'DirectLake - lh_gold'

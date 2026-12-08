@@ -1,0 +1,19 @@
+/// One row per sales channel.
+table dim_channel
+
+	column channel_id
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: channel_id
+
+	column channel_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: channel_name
+
+	partition dim_channel = entity
+		mode: directLake
+		source
+			entityName: dim_channel
+			expressionSource: 'DirectLake - lh_gold'

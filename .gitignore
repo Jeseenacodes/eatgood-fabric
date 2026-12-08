@@ -1,0 +1,7 @@
+# Source data: large, and already uploaded to lh_bronze/Files/source
+data/
+*.db
+*.zip
+
+# Local Claude Code settings (per machine)
+.claude/settings.local.json

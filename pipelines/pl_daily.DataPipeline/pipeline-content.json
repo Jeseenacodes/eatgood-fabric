@@ -1,0 +1,40 @@
+{
+  "properties": {
+    "description": "Daily load: bronze, then silver, then gold. Each step runs only if the one before succeeded. All three share one Spark session (session tag eatgood_daily; needs high concurrency for pipelines in the workspace).",
+    "activities": [
+      {
+        "name": "bronze",
+        "type": "TridentNotebook",
+        "dependsOn": [],
+        "policy": { "timeout": "0.01:00:00", "retry": 0, "retryIntervalInSeconds": 30, "secureOutput": false, "secureInput": false },
+        "typeProperties": {
+          "notebookId": "a0af50f4-3336-4d8d-9073-39fb45d9488f",
+          "workspaceId": "956d7849-aa4d-459d-bf9c-90fafd236d80",
+          "sessionTag": "eatgood_daily"
+        }
+      },
+      {
+        "name": "silver",
+        "type": "TridentNotebook",
+        "dependsOn": [ { "activity": "bronze", "dependencyConditions": [ "Succeeded" ] } ],
+        "policy": { "timeout": "0.01:00:00", "retry": 0, "retryIntervalInSeconds": 30, "secureOutput": false, "secureInput": false },
+        "typeProperties": {
+          "notebookId": "f1d7abef-bd65-4e62-930b-3d2488c68682",
+          "workspaceId": "956d7849-aa4d-459d-bf9c-90fafd236d80",
+          "sessionTag": "eatgood_daily"
+        }
+      },
+      {
+        "name": "gold",
+        "type": "TridentNotebook",
+        "dependsOn": [ { "activity": "silver", "dependencyConditions": [ "Succeeded" ] } ],
+        "policy": { "timeout": "0.01:00:00", "retry": 0, "retryIntervalInSeconds": 30, "secureOutput": false, "secureInput": false },
+        "typeProperties": {
+          "notebookId": "faf1ec92-b0dc-4d45-a5fc-52929ca055db",
+          "workspaceId": "956d7849-aa4d-459d-bf9c-90fafd236d80",
+          "sessionTag": "eatgood_daily"
+        }
+      }
+    ]
+  }
+}

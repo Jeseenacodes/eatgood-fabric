@@ -1,0 +1,40 @@
+/// One row per menu item; item_id -1 is 'Unknown item' (sold, no longer on the menu).
+table dim_menu_item
+
+	column item_id
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: item_id
+
+	column item_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: item_name
+
+	column menu_line
+		dataType: string
+		summarizeBy: none
+		sourceColumn: menu_line
+
+	column category
+		dataType: string
+		summarizeBy: none
+		sourceColumn: category
+
+	column price_rupees
+		dataType: decimal
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: price_rupees
+
+	column is_veg
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: is_veg
+
+	partition dim_menu_item = entity
+		mode: directLake
+		source
+			entityName: dim_menu_item
+			expressionSource: 'DirectLake - lh_gold'

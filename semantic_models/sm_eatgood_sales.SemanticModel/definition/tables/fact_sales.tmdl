@@ -1,0 +1,217 @@
+/// Sales: one row per line of a delivered order.
+table fact_sales
+
+	/// Food sales in rupees: line amounts of delivered orders, before discount.
+	measure 'Revenue' = SUM ( 'fact_sales'[revenue_rupees] )
+		formatString: #,0.00
+
+	/// Number of delivered orders that have at least one good line.
+	measure 'Delivered orders' = DISTINCTCOUNT ( 'fact_sales'[order_id] )
+		formatString: #,0
+
+	/// Revenue per delivered order, in rupees.
+	measure 'Avg order value' = DIVIDE ( [Revenue], [Delivered orders] )
+		formatString: ₹#,0
+
+	/// Items (quantity) per delivered order.
+	measure 'Items per order' = DIVIDE ( SUM ( 'fact_sales'[quantity] ), [Delivered orders] )
+		formatString: 0.00
+
+	/// % change vs previous month. A finished month is compared with the whole previous month; the month of the last sale compares day 1 to the last sale with day 1 to the same day of the previous month.
+	measure 'Revenue % vs PM' =
+			VAR _end = MAX ( 'dim_date'[date] )
+			VAR _start = DATE ( YEAR ( _end ), MONTH ( _end ), 1 )
+			VAR _prevStart = EDATE ( _start, -1 )
+			VAR _prevEnd = IF ( _end = EOMONTH ( _end, 0 ), EOMONTH ( _prevStart, 0 ), EDATE ( _end, -1 ) )
+			VAR _current = CALCULATE ( [Revenue], DATESBETWEEN ( 'dim_date'[date], _start, _end ) )
+			VAR _previous = CALCULATE ( [Revenue], DATESBETWEEN ( 'dim_date'[date], _prevStart, _prevEnd ) )
+			RETURN
+			    IF ( NOT ISBLANK ( _end ), DIVIDE ( _current - _previous, _previous ) )
+		formatString: +0.0%;-0.0%;0.0%
+
+	/// % change vs previous month. A finished month is compared with the whole previous month; the month of the last sale compares day 1 to the last sale with day 1 to the same day of the previous month.
+	measure 'Delivered orders % vs PM' =
+			VAR _end = MAX ( 'dim_date'[date] )
+			VAR _start = DATE ( YEAR ( _end ), MONTH ( _end ), 1 )
+			VAR _prevStart = EDATE ( _start, -1 )
+			VAR _prevEnd = IF ( _end = EOMONTH ( _end, 0 ), EOMONTH ( _prevStart, 0 ), EDATE ( _end, -1 ) )
+			VAR _current = CALCULATE ( [Delivered orders], DATESBETWEEN ( 'dim_date'[date], _start, _end ) )
+			VAR _previous = CALCULATE ( [Delivered orders], DATESBETWEEN ( 'dim_date'[date], _prevStart, _prevEnd ) )
+			RETURN
+			    IF ( NOT ISBLANK ( _end ), DIVIDE ( _current - _previous, _previous ) )
+		formatString: +0.0%;-0.0%;0.0%
+
+	/// % change vs previous month. A finished month is compared with the whole previous month; the month of the last sale compares day 1 to the last sale with day 1 to the same day of the previous month.
+	measure 'Avg order value % vs PM' =
+			VAR _end = MAX ( 'dim_date'[date] )
+			VAR _start = DATE ( YEAR ( _end ), MONTH ( _end ), 1 )
+			VAR _prevStart = EDATE ( _start, -1 )
+			VAR _prevEnd = IF ( _end = EOMONTH ( _end, 0 ), EOMONTH ( _prevStart, 0 ), EDATE ( _end, -1 ) )
+			VAR _current = CALCULATE ( [Avg order value], DATESBETWEEN ( 'dim_date'[date], _start, _end ) )
+			VAR _previous = CALCULATE ( [Avg order value], DATESBETWEEN ( 'dim_date'[date], _prevStart, _prevEnd ) )
+			RETURN
+			    IF ( NOT ISBLANK ( _end ), DIVIDE ( _current - _previous, _previous ) )
+		formatString: +0.0%;-0.0%;0.0%
+
+	/// % change vs previous month. A finished month is compared with the whole previous month; the month of the last sale compares day 1 to the last sale with day 1 to the same day of the previous month.
+	measure 'Items per order % vs PM' =
+			VAR _end = MAX ( 'dim_date'[date] )
+			VAR _start = DATE ( YEAR ( _end ), MONTH ( _end ), 1 )
+			VAR _prevStart = EDATE ( _start, -1 )
+			VAR _prevEnd = IF ( _end = EOMONTH ( _end, 0 ), EOMONTH ( _prevStart, 0 ), EDATE ( _end, -1 ) )
+			VAR _current = CALCULATE ( [Items per order], DATESBETWEEN ( 'dim_date'[date], _start, _end ) )
+			VAR _previous = CALCULATE ( [Items per order], DATESBETWEEN ( 'dim_date'[date], _prevStart, _prevEnd ) )
+			RETURN
+			    IF ( NOT ISBLANK ( _end ), DIVIDE ( _current - _previous, _previous ) )
+		formatString: +0.0%;-0.0%;0.0%
+
+	/// KPI card line: arrow and Revenue % vs PM, with 'vs previous month'.
+	measure 'Revenue vs PM label' =
+			VAR _p = [Revenue % vs PM]
+			RETURN
+			    IF ( NOT ISBLANK ( _p ), IF ( _p >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( _p ), "0.0%" ) & "  vs previous month" )
+		formatString: General
+
+	/// KPI card line: arrow and Delivered orders % vs PM, with 'vs previous month'.
+	measure 'Delivered orders vs PM label' =
+			VAR _p = [Delivered orders % vs PM]
+			RETURN
+			    IF ( NOT ISBLANK ( _p ), IF ( _p >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( _p ), "0.0%" ) & "  vs previous month" )
+		formatString: General
+
+	/// KPI card line: arrow and Avg order value % vs PM, with 'vs previous month'.
+	measure 'Avg order value vs PM label' =
+			VAR _p = [Avg order value % vs PM]
+			RETURN
+			    IF ( NOT ISBLANK ( _p ), IF ( _p >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( _p ), "0.0%" ) & "  vs previous month" )
+		formatString: General
+
+	/// KPI card line: arrow and Items per order % vs PM, with 'vs previous month'.
+	measure 'Items per order vs PM label' =
+			VAR _p = [Items per order % vs PM]
+			RETURN
+			    IF ( NOT ISBLANK ( _p ), IF ( _p >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( _p ), "0.0%" ) & "  vs previous month" )
+		formatString: General
+
+	/// Report colour for Revenue % vs PM: green when up, red when down.
+	measure 'Revenue % color' =
+			VAR _p = [Revenue % vs PM]
+			RETURN
+			    IF ( NOT ISBLANK ( _p ), IF ( _p >= 0, "#1E7B34", "#C62828" ) )
+		formatString: General
+
+	/// Report colour for Delivered orders % vs PM: green when up, red when down.
+	measure 'Delivered orders % color' =
+			VAR _p = [Delivered orders % vs PM]
+			RETURN
+			    IF ( NOT ISBLANK ( _p ), IF ( _p >= 0, "#1E7B34", "#C62828" ) )
+		formatString: General
+
+	/// Report colour for Avg order value % vs PM: green when up, red when down.
+	measure 'Avg order value % color' =
+			VAR _p = [Avg order value % vs PM]
+			RETURN
+			    IF ( NOT ISBLANK ( _p ), IF ( _p >= 0, "#1E7B34", "#C62828" ) )
+		formatString: General
+
+	/// Report colour for Items per order % vs PM: green when up, red when down.
+	measure 'Items per order % color' =
+			VAR _p = [Items per order % vs PM]
+			RETURN
+			    IF ( NOT ISBLANK ( _p ), IF ( _p >= 0, "#1E7B34", "#C62828" ) )
+		formatString: General
+
+	/// Revenue in crore (1 crore = 1,00,00,000 rupees).
+	measure 'Revenue (₹ crore)' = DIVIDE ( [Revenue], 1e7 )
+		formatString: ₹#,0.00 \C\r
+
+	/// Revenue in lakh (1 lakh = 1,00,000 rupees).
+	measure 'Revenue (₹ lakh)' = DIVIDE ( [Revenue], 1e5 )
+		formatString: ₹#,0.0 \L
+
+	/// Average daily revenue over the 7 days ending on the day shown, in lakh.
+	measure 'Revenue 7-day avg (₹ lakh)' =
+			VAR _day = MAX ( 'dim_date'[date] )
+			RETURN
+			    DIVIDE ( AVERAGEX ( DATESINPERIOD ( 'dim_date'[date], _day, -7, DAY ), [Revenue] ), 1e5 )
+		formatString: ₹#,0.0 \L
+
+	/// Header line: the month shown, what it is compared with, and the last date in the data.
+	measure 'Period text' =
+			VAR _end = MAX ( 'dim_date'[date] )
+			VAR _start = DATE ( YEAR ( _end ), MONTH ( _end ), 1 )
+			VAR _isFull = _end = EOMONTH ( _end, 0 )
+			VAR _prevStart = EDATE ( _start, -1 )
+			VAR _lastSale = CALCULATE ( MAX ( 'dim_date'[date] ), REMOVEFILTERS ( 'dim_date' ) )
+			VAR _shown =
+			    FORMAT ( _start, "MMMM yyyy" )
+			        & IF ( NOT _isFull, " (1–" & DAY ( _end ) & " " & FORMAT ( _end, "MMM" ) & ")" )
+			VAR _compared =
+			    IF (
+			        _isFull,
+			        FORMAT ( _prevStart, "MMMM yyyy" ),
+			        "1–" & DAY ( EDATE ( _end, -1 ) ) & " " & FORMAT ( _prevStart, "MMM yyyy" )
+			    )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _end ),
+			        "Showing " & _shown & " · compared with " & _compared & " · data through " & FORMAT ( _lastSale, "d MMM yyyy" )
+			    )
+		formatString: General
+
+	column order_id
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column business_date
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: business_date
+
+	column kitchen_id
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: kitchen_id
+
+	column channel_id
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: channel_id
+
+	column item_id
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: item_id
+
+	column quantity
+		dataType: int64
+		isHidden
+		formatString: #,0
+		summarizeBy: sum
+		sourceColumn: quantity
+
+	column revenue_rupees
+		dataType: decimal
+		isHidden
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: revenue_rupees
+
+	column _loaded_at
+		dataType: dateTime
+		isHidden
+		summarizeBy: none
+		sourceColumn: _loaded_at
+
+	partition fact_sales = entity
+		mode: directLake
+		source
+			entityName: fact_sales
+			expressionSource: 'DirectLake - lh_gold'

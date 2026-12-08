@@ -1,0 +1,22 @@
+// Revenue and Delivered orders by month, plus the total
+DEFINE
+    VAR _byMonth =
+        SUMMARIZECOLUMNS (
+            ROLLUPADDISSUBTOTAL ( 'dim_date'[month_key], "@IsTotal" ),
+            "@Revenue", [Revenue],
+            "@Orders", [Delivered orders]
+        )
+EVALUATE
+SELECTCOLUMNS (
+    _byMonth,
+    "Month",
+        IF (
+            [@IsTotal],
+            "Total",
+            FORMAT ( DATE ( INT ( 'dim_date'[month_key] / 100 ), MOD ( 'dim_date'[month_key], 100 ), 1 ), "MMM yyyy" )
+        ),
+    "Revenue", [@Revenue],
+    "Delivered orders", [@Orders],
+    "@Order", IF ( [@IsTotal], 999999, 'dim_date'[month_key] )
+)
+ORDER BY [@Order]
